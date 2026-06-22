@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon BMI Calculator</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#1a1a40,#5b21b6,#db2777);
+    padding:20px;
+}
+
+.container{
+    width:420px;
+    background:rgba(255,255,255,0.1);
+    backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,0.2);
+    border-radius:25px;
+    padding:30px;
+    box-shadow:0 15px 40px rgba(0,0,0,0.4);
+}
+
+h1{
+    text-align:center;
+    color:#fff;
+    margin-bottom:25px;
+    font-size:32px;
+}
+
+.mode{
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+.mode button{
+    flex:1;
+    padding:12px;
+    border:none;
+    border-radius:12px;
+    background:rgba(255,255,255,0.15);
+    color:white;
+    cursor:pointer;
+    font-weight:bold;
+    transition:0.3s;
+}
+
+.mode button.active{
+    background:linear-gradient(45deg,#8b5cf6,#ec4899);
+    box-shadow:0 5px 15px rgba(236,72,153,0.5);
+}
+
+.mode button:hover{
+    transform:translateY(-3px);
+}
+
+.input-group{
+    margin-bottom:15px;
+}
+
+label{
+    display:block;
+    margin-bottom:6px;
+    color:white;
+    font-weight:600;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:12px;
+    background:rgba(255,255,255,0.15);
+    color:white;
+    font-size:16px;
+    outline:none;
+}
+
+input::placeholder{
+    color:#e5e7eb;
+}
+
+input:focus{
+    box-shadow:0 0 12px #ec4899;
+}
+
+.height-feet{
+    display:block;
+}
+
+.height-inches{
+    display:none;
+}
+
+.calculate-btn{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:linear-gradient(45deg,#8b5cf6,#ec4899);
+    color:white;
+    font-size:18px;
+    font-weight:bold;
+    cursor:pointer;
+    margin-top:10px;
+    transition:0.3s;
+}
+
+.calculate-btn:hover{
+    transform:translateY(-3px);
+    box-shadow:0 8px 20px rgba(236,72,153,0.5);
+}
+
+.result{
+    margin-top:20px;
+    padding:20px;
+    border-radius:15px;
+    text-align:center;
+    background:rgba(255,255,255,0.12);
+    display:none;
+}
+
+.result h2{
+    color:white;
+    margin-bottom:10px;
+}
+
+.bmi-value{
+    font-size:36px;
+    font-weight:bold;
+    color:#f9a8d4;
+}
+
+.category{
+    margin-top:10px;
+    font-size:20px;
+    font-weight:bold;
+    color:#fde047;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1> BMI Calculator</h1>
+
+    <div class="mode">
+        <button id="feetBtn" class="active">Feet & Inches</button>
+        <button id="inchBtn">Inches</button>
+    </div>
+
+    <div class="height-feet" id="feetSection">
+        <div class="input-group">
+            <label>Height (Feet)</label>
+            <input type="number" id="feet" min="1" placeholder="Enter feet">
+        </div>
+
+        <div class="input-group">
+            <label>Height (Inches)</label>
+            <input type="number" id="inchPart" min="0" max="11" placeholder="0 - 11">
+        </div>
+    </div>
+
+    <div class="height-inches" id="inchSection">
+        <div class="input-group">
+            <label>Total Height (Inches)</label>
+            <input type="number" id="totalInches" min="1" placeholder="Enter total inches">
+        </div>
+    </div>
+
+    <div class="input-group">
+        <label>Weight (kg)</label>
+        <input type="number" id="weight" placeholder="Enter weight">
+    </div>
+
+    <button class="calculate-btn" onclick="calculateBMI()">
+        Calculate BMI
+    </button>
+
+    <div class="result" id="result">
+        <h2>Your BMI</h2>
+        <div class="bmi-value" id="bmiValue"></div>
+        <div class="category" id="category"></div>
+    </div>
+
+</div>
+
+<script>
+
+let mode = "feet";
+
+const feetBtn = document.getElementById("feetBtn");
+const inchBtn = document.getElementById("inchBtn");
+
+feetBtn.onclick = () => {
+    mode = "feet";
+
+    feetBtn.classList.add("active");
+    inchBtn.classList.remove("active");
+
+    document.getElementById("feetSection").style.display = "block";
+    document.getElementById("inchSection").style.display = "none";
+};
+
+inchBtn.onclick = () => {
+    mode = "inch";
+
+    inchBtn.classList.add("active");
+    feetBtn.classList.remove("active");
+
+    document.getElementById("feetSection").style.display = "none";
+    document.getElementById("inchSection").style.display = "block";
+};
+
+function calculateBMI(){
+
+    let heightMeters;
+    let weight = parseFloat(document.getElementById("weight").value);
+
+    if(!weight || weight <= 0){
+        alert("Please enter a valid weight.");
+        return;
+    }
+
+    if(mode === "feet"){
+
+        let feet = parseFloat(document.getElementById("feet").value);
+        let inches = parseFloat(document.getElementById("inchPart").value) || 0;
+
+        if(!feet){
+            alert("Please enter your height.");
+            return;
+        }
+
+        let totalInches = (feet * 12) + inches;
+        heightMeters = totalInches * 0.0254;
+
+    } else {
+
+        let inches = parseFloat(document.getElementById("totalInches").value);
+
+        if(!inches || inches <= 0){
+            alert("Please enter a valid height.");
+            return;
+        }
+
+        heightMeters = inches * 0.0254;
+    }
+
+    let bmi = weight / (heightMeters * heightMeters);
+    bmi = bmi.toFixed(2);
+
+    let category = "";
+
+    if(bmi < 18.5){
+        category = " Underweight";
+    }
+    else if(bmi < 25){
+        category = " Normal Weight";
+    }
+    else if(bmi < 30){
+        category = " Overweight";
+    }
+    else{
+        category = "Obese";
+    }
+
+    document.getElementById("result").style.display = "block";
+    document.getElementById("bmiValue").innerHTML = bmi;
+    document.getElementById("category").innerHTML = category;
+}
+
+</script>
+
+</body>
+</html>
